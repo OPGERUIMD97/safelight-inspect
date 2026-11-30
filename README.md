@@ -38,6 +38,11 @@ With the **Developer Tools** extension: unzip the release into your dev folder (
 
 ## Changelog
 
+### 1.0.1
+- Prefer `api.navigation.current()` over `useUIStore.activeModule` for reading the current module (3.2.8 cleanup).
+- Add `useIsLibrary` hook via `api.navigation.useCurrent()` with store fallback.
+- Keep `setActiveModule` calls and `useUIStore.subscribe` for module-change watching (no navigation subscribe yet).
+
 ### 1.0.0
 - First release: one key (**I**) for a full-screen magnified view, from Develop or a selected photo in the Library (closing brings you back to the Library).
 - Scroll to zoom around the mouse up to **800%**; past Safelight's 200% Inspect draws the view itself, pixel-sharp, and you can drag to pan.

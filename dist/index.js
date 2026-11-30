@@ -15,7 +15,7 @@
 // smoothing so single pixels stay sharp.
 
 const EXT = "safelight-inspect";
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const ACTION_ID = `${EXT}.toggle`;
 
 export const ZOOM_STOPS = [
@@ -142,7 +142,12 @@ export function activate(api) {
   let enteredFullscreen = false;
   let returnToLibrary = false; // started in the Library: go back there on close
 
-  const moduleNow = () => useUIStore?.getState?.().activeModule ?? "develop";
+  const moduleNow = () => {
+    if (api.navigation && typeof api.navigation.current === "function") {
+      return api.navigation.current() || "develop";
+    }
+    return useUIStore?.getState?.().activeModule ?? "develop";
+  };
   const inDevelop = () => moduleNow() === "develop";
 
   // Run a core action through its current binding.
@@ -643,10 +648,18 @@ export function activate(api) {
     return createPortal(bar, document.body);
   }
 
+  const useIsLibrary = (() => {
+    if (api.navigation && typeof api.navigation.useCurrent === "function") {
+      return () => api.navigation.useCurrent() === "library";
+    }
+    if (useUIStore) return () => useUIStore((st) => st.activeModule === "library");
+    return () => false;
+  })();
+
   // A button in the Develop status bar and the Library toolbar.
   function ToolbarButton() {
     const s = useInspect();
-    const inLibrary = useUIStore ? useUIStore((st) => st.activeModule === "library") : false;
+    const inLibrary = useIsLibrary();
     const combo = api.keybindings?.getBinding?.(ACTION_ID) || "";
     return h("button", {
       type: "button", onClick: toggle, "aria-pressed": s.open,
