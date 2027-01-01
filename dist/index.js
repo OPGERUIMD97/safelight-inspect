@@ -15,7 +15,7 @@
 // smoothing so single pixels stay sharp.
 
 const EXT = "safelight-inspect";
-const VERSION = "1.0.1";
+const VERSION = "1.1.0";
 const ACTION_ID = `${EXT}.toggle`;
 
 export const ZOOM_STOPS = [
@@ -113,6 +113,9 @@ export function keyEventInit(combo, isMac = false) {
 export function activate(api) {
   const React = api.react;
   const h = React.createElement;
+  let i18n = null;
+  try { i18n = api.i18n || null; } catch { i18n = null; }
+  const useTr = i18n && typeof i18n.useT === "function" ? () => i18n.useT() : () => (message) => message;
   const { useSyncExternalStore, useEffect, useRef } = React;
   const createPortal = api.reactDom?.createPortal;
   const useUIStore = api.stores?.useUIStore;
@@ -614,13 +617,14 @@ export function activate(api) {
 
   // The floating bar, in a portal so it stays clickable over everything.
   function InspectBar() {
+    const tr = useTr();
     const s = useInspect();
     if (!createPortal) return null;
     const pct = s.pct == null ? "—" : `${Math.round(s.pct)}%`;
     const near = (v) => s.pct != null && Math.abs(s.pct - v) < 1.5;
     const activeOf = (id) => (id === "fit" ? false : near(Number(id)));
     const bar = h("div", {
-      role: "toolbar", "aria-label": "Inspect", "data-inspect-bar": "",
+      role: "toolbar", "aria-label": tr("Inspect"), "data-inspect-bar": "",
       style: {
         position: "fixed", left: "50%", bottom: 18, transform: "translateX(-50%)", zIndex: 2147483000,
         display: "flex", alignItems: "center", gap: 6, padding: "6px 8px", borderRadius: 999,
@@ -629,20 +633,20 @@ export function activate(api) {
         boxShadow: "0 4px 16px rgba(0,0,0,0.45)", pointerEvents: "auto",
       },
     },
-      h("span", { style: { fontSize: 12, padding: "0 4px 0 6px", color: "var(--color-text-muted, #B1ADA1)" } }, "Inspect"),
+      h("span", { style: { fontSize: 12, padding: "0 4px 0 6px", color: "var(--color-text-muted, #B1ADA1)" } }, tr("Inspect")),
       h("span", {
-        "aria-live": "polite", title: "Zoom",
+        "aria-live": "polite", title: tr("Zoom"),
         style: { fontSize: 12, minWidth: 48, textAlign: "center", fontVariantNumeric: "tabular-nums",
                  color: "var(--color-text, #F4F3EE)", fontWeight: 600 },
       }, pct),
-      h("button", { type: "button", title: "Zoom out", "aria-label": "Zoom out", style: barBtn(false), onClick: () => stepZoom(-1) }, "−"),
-      h("button", { type: "button", title: "Zoom in", "aria-label": "Zoom in", style: barBtn(false), onClick: () => stepZoom(1) }, "+"),
+      h("button", { type: "button", title: tr("Zoom out"), "aria-label": tr("Zoom out"), style: barBtn(false), onClick: () => stepZoom(-1) }, "−"),
+      h("button", { type: "button", title: tr("Zoom in"), "aria-label": tr("Zoom in"), style: barBtn(false), onClick: () => stepZoom(1) }, "+"),
       ZOOM_STOPS.map((z) => h("button", {
         key: z.id, type: "button", style: barBtn(activeOf(z.id)), "aria-pressed": activeOf(z.id),
         onClick: () => zoomTo(z.id),
-      }, z.label)),
+      }, z.id === "fit" ? tr(z.label) : z.label)),
       h("button", {
-        type: "button", title: "Close (Esc)", "aria-label": "Close Inspect", onClick: close,
+        type: "button", title: tr("Close (Esc)"), "aria-label": tr("Close Inspect"), onClick: close,
         style: { ...barBtn(false), padding: "4px 9px" },
       }, "✕"));
     return createPortal(bar, document.body);
@@ -658,15 +662,16 @@ export function activate(api) {
 
   // A button in the Develop status bar and the Library toolbar.
   function ToolbarButton() {
+    const tr = useTr();
     const s = useInspect();
     const inLibrary = useIsLibrary();
     const combo = api.keybindings?.getBinding?.(ACTION_ID) || "";
     return h("button", {
       type: "button", onClick: toggle, "aria-pressed": s.open,
       className: inLibrary ? "sl-library-toolbar-action" : undefined,
-      title: `Inspect: full-screen magnified view${inLibrary ? " of the selected photo" : ""}${combo ? ` (${combo})` : ""}`,
+      title: `${tr(inLibrary ? "Inspect: full-screen magnified view of the selected photo" : "Inspect: full-screen magnified view")}${combo ? ` (${combo})` : ""}`,
       style: inLibrary ? undefined : { ...barBtn(s.open), fontSize: 11, padding: "2px 8px" },
-    }, "Inspect");
+    }, tr("Inspect"));
   }
 
   api.registerSlot({ id: `${EXT}.layer`, slot: "develop-canvas-overlay", component: InspectLayer });

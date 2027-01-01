@@ -38,6 +38,9 @@ With the **Developer Tools** extension: unzip the release into your dev folder (
 
 ## Changelog
 
+### 1.1.0
+- The buttons and the zoom bar follow the Safelight language in French and German. English stays the source language, and older Safelight keeps showing English.
+
 ### 1.0.1
 - Prefer `api.navigation.current()` over `useUIStore.activeModule` for reading the current module (3.2.8 cleanup).
 - Add `useIsLibrary` hook via `api.navigation.useCurrent()` with store fallback.

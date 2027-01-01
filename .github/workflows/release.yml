@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 env:
-  RELEASE_FILES: safelight.json dist README.md LICENSE
+  RELEASE_FILES: safelight.json dist locales README.md LICENSE
 
 jobs:
   release:
